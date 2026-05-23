@@ -1,0 +1,48 @@
+name: Deploy to GitHub Pages
+
+
+on:
+  push:
+    # main ブランチに push されたら実行
+    #branches: [main]
+  
+  # 「Actions」タブから手動実行も可能にする
+  workflow_dispatch:
+
+# GitHub Pages へのデプロイに必要な権限
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同時に複数デプロイが走らないようにする
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # リポジトリのファイルを取得
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Pages の設定を読み込む
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      # public フォルダの中身だけを公開対象としてアップロード
+      # （README.md や .github はデプロイされない）
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./public
+
+      # GitHub Pages へデプロイ
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
